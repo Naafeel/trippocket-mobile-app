@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:trippocket/core/theme/app_theme.dart';
+
 /// Root application widget for TripPocket.
 class TripPocketApp extends StatelessWidget {
   const TripPocketApp({super.key});
@@ -8,9 +10,7 @@ class TripPocketApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'TripPocket',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-      ),
+      theme: AppTheme.lightTheme,
       home: const _PlaceholderHome(),
     );
   }
