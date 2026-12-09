@@ -5,17 +5,61 @@ import 'package:trippocket/app/app.dart';
 import 'package:trippocket/app/startup_error_app.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
+  testWidgets('TripPocketApp displays five-destination navigation shell', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const TripPocketApp());
 
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('TripPocket'), findsOneWidget);
+    expect(find.text('Dashboard'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    final navBar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    expect(navBar.selectedIndex, 0);
+    expect(navBar.destinations.length, 5);
 
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Itinerary'), findsOneWidget);
+    expect(find.text('Places'), findsOneWidget);
+    expect(find.text('Expenses'), findsOneWidget);
+    expect(find.text('Checklist'), findsOneWidget);
+  });
+
+  testWidgets('Navigating between destinations updates selected state', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const TripPocketApp());
+
+    await tester.tap(find.text('Itinerary'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      1,
+    );
+    expect(find.text('Itinerary Planner'), findsOneWidget);
+
+    await tester.tap(find.text('Places'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      2,
+    );
+    expect(find.text('Saved Places'), findsOneWidget);
+
+    await tester.tap(find.text('Expenses'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      3,
+    );
+    expect(find.text('Travel Expenses'), findsOneWidget);
+
+    await tester.tap(find.text('Checklist'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      4,
+    );
+    expect(find.text('Travel Checklist'), findsOneWidget);
   });
 
   testWidgets('StartupErrorApp displays user-facing startup error message', (
