@@ -3,12 +3,37 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:trippocket/app/app.dart';
 import 'package:trippocket/app/startup_error_app.dart';
+import 'package:trippocket/services/auth_service.dart';
+
+import 'auth_provider_test.dart';
 
 void main() {
+  testWidgets('AuthGate shows loading then AuthScreen when signed out', (
+    WidgetTester tester,
+  ) async {
+    final fakeAuth = FakeAuthService();
+    addTearDown(fakeAuth.dispose);
+
+    await tester.pumpWidget(TripPocketApp(authService: fakeAuth));
+    expect(find.text('Checking session...'), findsOneWidget);
+
+    fakeAuth.emitUser(null);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sign In'), findsOneWidget);
+  });
+
   testWidgets('TripPocketApp displays five-destination navigation shell', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const TripPocketApp());
+    final fakeAuth = FakeAuthService();
+    addTearDown(fakeAuth.dispose);
+
+    await tester.pumpWidget(TripPocketApp(authService: fakeAuth));
+    fakeAuth.emitUser(
+      const AuthUser(uid: 'uid-1', email: 'traveler@example.com'),
+    );
+    await tester.pumpAndSettle();
 
     expect(find.text('TripPocket'), findsOneWidget);
     expect(find.text('Dashboard'), findsOneWidget);
@@ -27,7 +52,14 @@ void main() {
   testWidgets('Navigating between destinations updates selected state', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const TripPocketApp());
+    final fakeAuth = FakeAuthService();
+    addTearDown(fakeAuth.dispose);
+
+    await tester.pumpWidget(TripPocketApp(authService: fakeAuth));
+    fakeAuth.emitUser(
+      const AuthUser(uid: 'uid-1', email: 'traveler@example.com'),
+    );
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Itinerary'));
     await tester.pumpAndSettle();
