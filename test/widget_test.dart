@@ -27,4 +27,15 @@ void main() {
     expect(find.text('0'), findsNothing);
     expect(find.text('1'), findsOneWidget);
   });
+
+  testWidgets('FirebaseInitErrorApp displays startup error message', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const FirebaseInitErrorApp(errorMessage: 'Configuration missing'),
+    );
+
+    expect(find.text('Unable to initialize TripPocket'), findsOneWidget);
+    expect(find.text('Configuration missing'), findsOneWidget);
+  });
 }
