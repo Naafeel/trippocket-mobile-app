@@ -1,0 +1,54 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:trippocket/app/app.dart';
+import 'package:trippocket/services/auth_service.dart';
+
+import 'auth_provider_test.dart';
+
+void main() {
+  testWidgets('Dashboard displays greeting, LKR summary, and quick actions', (
+    WidgetTester tester,
+  ) async {
+    final fakeAuth = FakeAuthService();
+    addTearDown(fakeAuth.dispose);
+
+    await tester.pumpWidget(TripPocketApp(authService: fakeAuth));
+    fakeAuth.emitUser(
+      const AuthUser(uid: 'uid-1', email: 'naafeel@example.com'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome, naafeel'), findsOneWidget);
+    expect(find.text('Travel Expenses (LKR)'), findsOneWidget);
+    expect(find.text('LKR 0.00 — No expenses recorded'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Plan Itinerary'), 200);
+    await tester.tap(find.text('Plan Itinerary'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      1,
+    );
+    expect(find.text('Itinerary Planner'), findsOneWidget);
+  });
+
+  testWidgets('Dashboard sign out returns to AuthScreen', (
+    WidgetTester tester,
+  ) async {
+    final fakeAuth = FakeAuthService();
+    addTearDown(fakeAuth.dispose);
+
+    await tester.pumpWidget(TripPocketApp(authService: fakeAuth));
+    fakeAuth.emitUser(
+      const AuthUser(uid: 'uid-1', email: 'naafeel@example.com'),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sign Out'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sign In'), findsOneWidget);
+  });
+}

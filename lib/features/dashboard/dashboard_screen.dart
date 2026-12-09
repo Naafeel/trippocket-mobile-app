@@ -1,26 +1,131 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'package:trippocket/core/widgets/content_card.dart';
 import 'package:trippocket/core/widgets/section_heading.dart';
+import 'package:trippocket/features/dashboard/widgets/dashboard_summary_card.dart';
+import 'package:trippocket/providers/auth_provider.dart';
 
-/// Foundation screen for the TripPocket Dashboard.
+/// Travel overview dashboard for TripPocket.
 class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({super.key, required this.onNavigateToTab});
+
+  final ValueChanged<int> onNavigateToTab;
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final email = auth.user?.email;
+    final greetingName = (email != null && email.contains('@'))
+        ? email.split('@').first
+        : 'Traveler';
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     return ListView(
       padding: const EdgeInsets.all(16),
-      children: const [
-        SectionHeading(
-          title: 'Dashboard',
-          subtitle: 'Overview of your upcoming travel plans.',
-        ),
-        SizedBox(height: 16),
+      children: [
         ContentCard(
-          child: Text(
-            'Trip summaries and quick actions will appear here once trips are added.',
+          child: Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: colorScheme.primary,
+                foregroundColor: Colors.white,
+                child: const Icon(Icons.luggage_outlined),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Welcome, $greetingName',
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    if (email != null)
+                      Text(
+                        email,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () => context.read<AuthProvider>().signOut(),
+                icon: const Icon(Icons.logout, size: 18),
+                label: const Text('Sign Out'),
+              ),
+            ],
           ),
+        ),
+        const SizedBox(height: 20),
+        const SectionHeading(
+          title: 'Dashboard',
+          subtitle: 'Overview of your travel planning modules.',
+        ),
+        const SizedBox(height: 12),
+        DashboardSummaryCard(
+          icon: Icons.calendar_today_outlined,
+          title: 'Upcoming Itinerary',
+          summary: 'No itinerary items yet',
+          onTap: () => onNavigateToTab(1),
+        ),
+        const SizedBox(height: 12),
+        DashboardSummaryCard(
+          icon: Icons.place_outlined,
+          title: 'Saved Places',
+          summary: 'No saved places yet',
+          onTap: () => onNavigateToTab(2),
+        ),
+        const SizedBox(height: 12),
+        DashboardSummaryCard(
+          icon: Icons.account_balance_wallet_outlined,
+          title: 'Travel Expenses (LKR)',
+          summary: 'LKR 0.00 — No expenses recorded',
+          onTap: () => onNavigateToTab(3),
+        ),
+        const SizedBox(height: 12),
+        DashboardSummaryCard(
+          icon: Icons.checklist_outlined,
+          title: 'Packing Checklist',
+          summary: '0 / 0 items — No checklist items yet',
+          onTap: () => onNavigateToTab(4),
+        ),
+        const SizedBox(height: 20),
+        const SectionHeading(title: 'Quick Actions'),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            ActionChip(
+              avatar: const Icon(Icons.event_note_outlined, size: 18),
+              label: const Text('Plan Itinerary'),
+              onPressed: () => onNavigateToTab(1),
+            ),
+            ActionChip(
+              avatar: const Icon(Icons.place_outlined, size: 18),
+              label: const Text('Browse Places'),
+              onPressed: () => onNavigateToTab(2),
+            ),
+            ActionChip(
+              avatar: const Icon(
+                Icons.account_balance_wallet_outlined,
+                size: 18,
+              ),
+              label: const Text('Log Expense'),
+              onPressed: () => onNavigateToTab(3),
+            ),
+            ActionChip(
+              avatar: const Icon(Icons.checklist_outlined, size: 18),
+              label: const Text('Open Checklist'),
+              onPressed: () => onNavigateToTab(4),
+            ),
+          ],
         ),
       ],
     );

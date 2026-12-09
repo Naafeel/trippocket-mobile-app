@@ -17,13 +17,12 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _selectedIndex = 0;
 
-  static const List<Widget> _screens = [
-    DashboardScreen(),
-    ItineraryScreen(),
-    PlacesScreen(),
-    ExpensesScreen(),
-    ChecklistScreen(),
-  ];
+  void _selectTab(int index) {
+    if (index < 0 || index >= _destinations.length) return;
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
 
   static const List<NavigationDestination> _destinations = [
     NavigationDestination(
@@ -55,16 +54,20 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    final screens = [
+      DashboardScreen(onNavigateToTab: _selectTab),
+      const ItineraryScreen(),
+      const PlacesScreen(),
+      const ExpensesScreen(),
+      const ChecklistScreen(),
+    ];
+
     return Scaffold(
       appBar: AppBar(title: const Text('TripPocket')),
-      body: IndexedStack(index: _selectedIndex, children: _screens),
+      body: IndexedStack(index: _selectedIndex, children: screens),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
+        onDestinationSelected: _selectTab,
         destinations: _destinations,
       ),
     );
