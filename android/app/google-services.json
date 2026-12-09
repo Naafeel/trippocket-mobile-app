@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "134731438404",
+    "project_id": "trippocket-k2635857",
+    "storage_bucket": "trippocket-k2635857.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:134731438404:android:f6498fe69374874048df11",
+        "android_client_info": {
+          "package_name": "com.naafeel.trippocket"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAcjpw1Xcfvwf_-X-ul9Dx5m7MlN1xjVqs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
