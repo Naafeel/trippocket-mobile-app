@@ -1,17 +1,61 @@
-# trippocket
+# TripPocket
 
-A new Flutter project.
+TripPocket is a Flutter Android mobile application developed for **CI6330 Mobile Application Development (Coursework 2)** at Kingston University / ESOFT.
 
-## Getting Started
+- **Student:** Mohamed Munavver Mohamed Naafeel (`K2635857`)
+- **Domain:** Travel and Tourism
+- **Target Platform:** Android (`com.naafeel.trippocket`)
 
-This project is a starting point for a Flutter application.
+## Problem Statement
 
-A few resources to get you started if this is your first Flutter project:
+Travelers often rely on scattered notes, spreadsheets, and disconnected apps to manage trip itineraries, saved places, travel budgets, and packing checklists. Without a unified, offline-capable mobile tool, trip details become difficult to access and update while on the move.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Proposed Solution
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+TripPocket consolidates essential travel planning tools into a single Android application with planned cloud persistence and offline support:
+
+- **Dashboard:** Overview of upcoming trips, quick summaries, and navigation to core modules.
+- **Itinerary Planner:** Day-by-day schedule management for activities, transport, and accommodations.
+- **Saved Places:** Curated list of destinations, landmarks, and points of interest with notes.
+- **Travel Expenses:** Trip budget tracking and expense categorization.
+- **Travel Checklist:** Packing and pre-departure task management.
+
+*(Authentication screens for sign-in and registration are planned separately and do not count toward the five core functional screens.)*
+
+## Planned Technology Stack
+
+- **Framework:** Flutter (Dart)
+- **State Management:** Provider *(planned)*
+- **Backend & Database:** Firebase Cloud Firestore *(planned)*
+- **Authentication:** Firebase Email/Password Authentication *(planned)*
+- **Offline Storage:** Firestore persistent local cache *(planned)*
+
+## Development Environment Requirements
+
+- Flutter SDK `3.47.7` (stable)
+- Dart SDK `3.13.5`
+- Android SDK (API 37) & Android Studio
+- Java JDK `25.0.2`
+- Git `2.47.1`
+
+## Basic Project Setup
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Naafeel/trippocket-mobile-app.git
+   cd trippocket-mobile-app
+   ```
+2. Install dependencies:
+   ```bash
+   flutter pub get
+   ```
+3. Run static analysis and tests:
+   ```bash
+   flutter analyze
+   flutter test
+   ```
+
+## Current Development Status
+
+- **Completed:** Flutter Android project initialization inside the existing Git repository.
+- **In Progress / Planned:** Application identity configuration, Firebase integration (`trippocket-k2635857`), architecture setup, authentication, five core feature screens, offline synchronization, testing, and release preparation. See [docs/development-roadmap.md](docs/development-roadmap.md) for details.
