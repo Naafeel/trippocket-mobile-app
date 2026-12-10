@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:trippocket/app/app.dart';
+import 'package:trippocket/models/itinerary_item.dart';
 import 'package:trippocket/services/auth_service.dart';
 
 import 'auth_provider_test.dart';
@@ -67,5 +68,44 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sign In'), findsOneWidget);
+  });
+
+  testWidgets('Dashboard displays live itinerary counts and next activity', (
+    WidgetTester tester,
+  ) async {
+    final fakeAuth = FakeAuthService();
+    final fakeItinerary = FakeItineraryRepository();
+    addTearDown(() {
+      fakeAuth.dispose();
+      fakeItinerary.dispose();
+    });
+
+    final now = DateTime.now();
+    await fakeItinerary.addItem(
+      ItineraryItem(
+        id: '1',
+        title: 'Ella Rock Hike',
+        location: 'Ella',
+        scheduledAt: now.add(const Duration(days: 1)),
+        category: 'Adventure',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    await tester.pumpWidget(
+      TripPocketApp(authService: fakeAuth, itineraryRepository: fakeItinerary),
+    );
+    fakeAuth.emitUser(
+      const AuthUser(uid: 'uid-1', email: 'naafeel@example.com'),
+    );
+    await tester.pump();
+    fakeItinerary.emitCurrent();
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('1 upcoming • 0 completed\nNext: Ella Rock Hike'),
+      findsOneWidget,
+    );
   });
 }
