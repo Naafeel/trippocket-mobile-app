@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import 'package:trippocket/core/widgets/content_card.dart';
 import 'package:trippocket/core/widgets/section_heading.dart';
 import 'package:trippocket/features/dashboard/widgets/dashboard_summary_card.dart';
+import 'package:trippocket/models/travel_expense.dart';
 import 'package:trippocket/providers/auth_provider.dart';
+import 'package:trippocket/providers/expense_provider.dart';
 import 'package:trippocket/providers/itinerary_provider.dart';
 import 'package:trippocket/providers/saved_places_provider.dart';
 
@@ -19,6 +21,7 @@ class DashboardScreen extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
     final itinerary = context.watch<ItineraryProvider>();
     final places = context.watch<SavedPlacesProvider>();
+    final expenses = context.watch<ExpenseProvider>();
     final email = auth.user?.email;
     final greetingName = (email != null && email.contains('@'))
         ? email.split('@').first
@@ -37,6 +40,11 @@ class DashboardScreen extends StatelessWidget {
         : places.places.isEmpty
         ? 'No saved places yet'
         : '${places.totalCount} saved • ${places.visitedCount} visited • ${places.unvisitedCount} to visit';
+    final expenseSummary = expenses.isLoading
+        ? 'Loading expenses...'
+        : expenses.expenses.isEmpty
+        ? 'LKR 0.00 — No expenses recorded'
+        : '${TravelExpense.formatLkr(expenses.totalMinor)} • ${expenses.expenseCount} expenses\nToday: ${TravelExpense.formatLkr(expenses.todayMinor)}';
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -101,7 +109,7 @@ class DashboardScreen extends StatelessWidget {
         DashboardSummaryCard(
           icon: Icons.account_balance_wallet_outlined,
           title: 'Travel Expenses (LKR)',
-          summary: 'LKR 0.00 — No expenses recorded',
+          summary: expenseSummary,
           onTap: () => onNavigateToTab(3),
         ),
         const SizedBox(height: 12),

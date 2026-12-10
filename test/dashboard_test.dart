@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trippocket/app/app.dart';
 import 'package:trippocket/models/itinerary_item.dart';
 import 'package:trippocket/models/saved_place.dart';
+import 'package:trippocket/models/travel_expense.dart';
 import 'package:trippocket/services/auth_service.dart';
 
 import 'auth_provider_test.dart';
@@ -132,6 +133,18 @@ void main() {
         updatedAt: now,
       ),
     );
+    await fakeExpenses.addExpense(
+      TravelExpense(
+        id: 'e1',
+        title: 'Train Ticket',
+        amountMinor: 125000,
+        category: 'Transport',
+        expenseDate: now,
+        paymentMethod: 'Cash',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
 
     await tester.pumpWidget(
       TripPocketApp(
@@ -155,5 +168,9 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('1 saved • 1 visited • 0 to visit'), findsOneWidget);
+    expect(
+      find.text('LKR 1250.00 • 1 expenses\nToday: LKR 1250.00'),
+      findsOneWidget,
+    );
   });
 }
