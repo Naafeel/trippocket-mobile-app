@@ -7,6 +7,7 @@ import 'package:trippocket/repositories/saved_places_repository.dart';
 
 /// State management for the user's saved places.
 class SavedPlacesProvider extends ChangeNotifier {
+  // ignore: prefer_initializing_formals
   SavedPlacesProvider({required SavedPlacesRepository repository})
     : _repository = repository {
     _subscription = _repository.watchPlaces().listen(

@@ -7,6 +7,7 @@ import 'package:trippocket/repositories/expense_repository.dart';
 
 /// State management for the user's travel expenses.
 class ExpenseProvider extends ChangeNotifier {
+  // ignore: prefer_initializing_formals
   ExpenseProvider({required ExpenseRepository repository})
     : _repository = repository {
     _subscription = _repository.watchExpenses().listen(

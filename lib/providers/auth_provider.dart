@@ -6,6 +6,7 @@ import 'package:trippocket/services/auth_service.dart';
 
 /// State management for Firebase authentication.
 class AuthProvider extends ChangeNotifier {
+  // ignore: prefer_initializing_formals
   AuthProvider({required AuthService authService})
     : _authService = authService {
     _user = _authService.currentUser;

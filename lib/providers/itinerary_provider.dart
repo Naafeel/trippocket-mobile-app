@@ -7,6 +7,7 @@ import 'package:trippocket/repositories/itinerary_repository.dart';
 
 /// State management for the user's itinerary items.
 class ItineraryProvider extends ChangeNotifier {
+  // ignore: prefer_initializing_formals
   ItineraryProvider({required ItineraryRepository repository})
     : _repository = repository {
     _subscription = _repository.watchItems().listen(
