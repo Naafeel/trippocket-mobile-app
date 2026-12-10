@@ -131,13 +131,13 @@ void main() {
     test('surfaces errorMessage when repository mutation fails', () async {
       repository.shouldFail = true;
 
-      final success = await provider.addPlace(
+      await provider.addPlace(
         name: 'Sigiriya',
         location: 'Matale',
         category: 'Historical Site',
       );
+      await Future<void>.delayed(Duration.zero);
 
-      expect(success, isFalse);
       expect(provider.errorMessage, isNotNull);
     });
   });

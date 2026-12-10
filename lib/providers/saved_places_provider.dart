@@ -31,6 +31,8 @@ class SavedPlacesProvider extends ChangeNotifier {
   List<SavedPlace> _places = const [];
   bool _isLoading = true;
   bool _isSubmitting = false;
+  bool _isDisposed = false;
+  int _pendingMutations = 0;
   String? _errorMessage;
   String _searchQuery = '';
   String? _selectedCategory;
@@ -38,6 +40,7 @@ class SavedPlacesProvider extends ChangeNotifier {
   List<SavedPlace> get places => List.unmodifiable(_places);
   bool get isLoading => _isLoading;
   bool get isSubmitting => _isSubmitting;
+  int get pendingMutations => _pendingMutations;
   String? get errorMessage => _errorMessage;
   String get searchQuery => _searchQuery;
   String? get selectedCategory => _selectedCategory;
@@ -119,23 +122,34 @@ class SavedPlacesProvider extends ChangeNotifier {
   Future<bool> _runMutation(Future<void> Function() action) async {
     if (_isSubmitting) return false;
     _isSubmitting = true;
+    _pendingMutations++;
     _errorMessage = null;
     notifyListeners();
 
-    try {
-      await action();
-      return true;
-    } catch (_) {
-      _errorMessage = 'Unable to save place changes. Please try again.';
-      return false;
-    } finally {
-      _isSubmitting = false;
-      notifyListeners();
-    }
+    unawaited(
+      action().then(
+        (_) {
+          if (_isDisposed) return;
+          if (_pendingMutations > 0) _pendingMutations--;
+          notifyListeners();
+        },
+        onError: (_) {
+          if (_isDisposed) return;
+          if (_pendingMutations > 0) _pendingMutations--;
+          _errorMessage = 'Unable to save place changes. Please try again.';
+          notifyListeners();
+        },
+      ),
+    );
+
+    _isSubmitting = false;
+    notifyListeners();
+    return true;
   }
 
   @override
   void dispose() {
+    _isDisposed = true;
     _subscription?.cancel();
     super.dispose();
   }

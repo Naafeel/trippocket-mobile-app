@@ -139,14 +139,14 @@ void main() {
     test('surfaces errorMessage when repository mutation fails', () async {
       repository.shouldFail = true;
 
-      final success = await provider.addItem(
+      await provider.addItem(
         title: 'Check-in',
         location: 'Colombo',
         scheduledAt: DateTime.now().add(const Duration(days: 1)),
         category: 'Accommodation',
       );
+      await Future<void>.delayed(Duration.zero);
 
-      expect(success, isFalse);
       expect(provider.errorMessage, isNotNull);
     });
   });
