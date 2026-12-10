@@ -6,15 +6,22 @@ import 'package:trippocket/app/startup_error_app.dart';
 import 'package:trippocket/services/auth_service.dart';
 
 import 'auth_provider_test.dart';
+import 'itinerary_provider_test.dart';
 
 void main() {
   testWidgets('AuthGate shows loading then AuthScreen when signed out', (
     WidgetTester tester,
   ) async {
     final fakeAuth = FakeAuthService();
-    addTearDown(fakeAuth.dispose);
+    final fakeItinerary = FakeItineraryRepository();
+    addTearDown(() {
+      fakeAuth.dispose();
+      fakeItinerary.dispose();
+    });
 
-    await tester.pumpWidget(TripPocketApp(authService: fakeAuth));
+    await tester.pumpWidget(
+      TripPocketApp(authService: fakeAuth, itineraryRepository: fakeItinerary),
+    );
     expect(find.text('Checking session...'), findsOneWidget);
 
     fakeAuth.emitUser(null);
@@ -27,12 +34,20 @@ void main() {
     WidgetTester tester,
   ) async {
     final fakeAuth = FakeAuthService();
-    addTearDown(fakeAuth.dispose);
+    final fakeItinerary = FakeItineraryRepository();
+    addTearDown(() {
+      fakeAuth.dispose();
+      fakeItinerary.dispose();
+    });
 
-    await tester.pumpWidget(TripPocketApp(authService: fakeAuth));
+    await tester.pumpWidget(
+      TripPocketApp(authService: fakeAuth, itineraryRepository: fakeItinerary),
+    );
     fakeAuth.emitUser(
       const AuthUser(uid: 'uid-1', email: 'traveler@example.com'),
     );
+    await tester.pump();
+    fakeItinerary.emitCurrent();
     await tester.pumpAndSettle();
 
     expect(find.text('TripPocket'), findsOneWidget);
@@ -53,12 +68,20 @@ void main() {
     WidgetTester tester,
   ) async {
     final fakeAuth = FakeAuthService();
-    addTearDown(fakeAuth.dispose);
+    final fakeItinerary = FakeItineraryRepository();
+    addTearDown(() {
+      fakeAuth.dispose();
+      fakeItinerary.dispose();
+    });
 
-    await tester.pumpWidget(TripPocketApp(authService: fakeAuth));
+    await tester.pumpWidget(
+      TripPocketApp(authService: fakeAuth, itineraryRepository: fakeItinerary),
+    );
     fakeAuth.emitUser(
       const AuthUser(uid: 'uid-1', email: 'traveler@example.com'),
     );
+    await tester.pump();
+    fakeItinerary.emitCurrent();
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Itinerary'));

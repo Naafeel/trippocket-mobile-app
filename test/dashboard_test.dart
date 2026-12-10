@@ -5,18 +5,27 @@ import 'package:trippocket/app/app.dart';
 import 'package:trippocket/services/auth_service.dart';
 
 import 'auth_provider_test.dart';
+import 'itinerary_provider_test.dart';
 
 void main() {
   testWidgets('Dashboard displays greeting, LKR summary, and quick actions', (
     WidgetTester tester,
   ) async {
     final fakeAuth = FakeAuthService();
-    addTearDown(fakeAuth.dispose);
+    final fakeItinerary = FakeItineraryRepository();
+    addTearDown(() {
+      fakeAuth.dispose();
+      fakeItinerary.dispose();
+    });
 
-    await tester.pumpWidget(TripPocketApp(authService: fakeAuth));
+    await tester.pumpWidget(
+      TripPocketApp(authService: fakeAuth, itineraryRepository: fakeItinerary),
+    );
     fakeAuth.emitUser(
       const AuthUser(uid: 'uid-1', email: 'naafeel@example.com'),
     );
+    await tester.pump();
+    fakeItinerary.emitCurrent();
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome, naafeel'), findsOneWidget);
@@ -38,12 +47,20 @@ void main() {
     WidgetTester tester,
   ) async {
     final fakeAuth = FakeAuthService();
-    addTearDown(fakeAuth.dispose);
+    final fakeItinerary = FakeItineraryRepository();
+    addTearDown(() {
+      fakeAuth.dispose();
+      fakeItinerary.dispose();
+    });
 
-    await tester.pumpWidget(TripPocketApp(authService: fakeAuth));
+    await tester.pumpWidget(
+      TripPocketApp(authService: fakeAuth, itineraryRepository: fakeItinerary),
+    );
     fakeAuth.emitUser(
       const AuthUser(uid: 'uid-1', email: 'naafeel@example.com'),
     );
+    await tester.pump();
+    fakeItinerary.emitCurrent();
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Sign Out'));

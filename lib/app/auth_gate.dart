@@ -5,10 +5,13 @@ import 'package:trippocket/app/main_shell.dart';
 import 'package:trippocket/core/widgets/loading_indicator.dart';
 import 'package:trippocket/features/auth/auth_screen.dart';
 import 'package:trippocket/providers/auth_provider.dart';
+import 'package:trippocket/repositories/itinerary_repository.dart';
 
 /// Routes between loading, authentication, and the main application shell.
 class AuthGate extends StatelessWidget {
-  const AuthGate({super.key});
+  const AuthGate({super.key, this.itineraryRepository});
+
+  final ItineraryRepository? itineraryRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +27,12 @@ class AuthGate extends StatelessWidget {
       return const AuthScreen();
     }
 
+    final uid = auth.user!.uid;
     // Keyed by UID so user-specific shell state is disposed on sign-out.
-    return MainShell(key: ValueKey(auth.user!.uid));
+    return MainShell(
+      key: ValueKey(uid),
+      uid: uid,
+      itineraryRepository: itineraryRepository,
+    );
   }
 }

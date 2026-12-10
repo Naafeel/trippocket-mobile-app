@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'package:trippocket/features/checklist/checklist_screen.dart';
 import 'package:trippocket/features/dashboard/dashboard_screen.dart';
 import 'package:trippocket/features/expenses/expenses_screen.dart';
 import 'package:trippocket/features/itinerary/itinerary_screen.dart';
 import 'package:trippocket/features/places/places_screen.dart';
+import 'package:trippocket/providers/itinerary_provider.dart';
+import 'package:trippocket/repositories/itinerary_repository.dart';
 
 /// Main five-destination navigation shell for TripPocket.
 class MainShell extends StatefulWidget {
-  const MainShell({super.key});
+  const MainShell({super.key, required this.uid, this.itineraryRepository});
+
+  final String uid;
+  final ItineraryRepository? itineraryRepository;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -62,13 +68,20 @@ class _MainShellState extends State<MainShell> {
       const ChecklistScreen(),
     ];
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('TripPocket')),
-      body: IndexedStack(index: _selectedIndex, children: screens),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: _selectTab,
-        destinations: _destinations,
+    return ChangeNotifierProvider<ItineraryProvider>(
+      create: (_) => ItineraryProvider(
+        repository:
+            widget.itineraryRepository ??
+            FirestoreItineraryRepository(uid: widget.uid),
+      ),
+      child: Scaffold(
+        appBar: AppBar(title: const Text('TripPocket')),
+        body: IndexedStack(index: _selectedIndex, children: screens),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _selectedIndex,
+          onDestinationSelected: _selectTab,
+          destinations: _destinations,
+        ),
       ),
     );
   }
