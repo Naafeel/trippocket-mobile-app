@@ -6,6 +6,7 @@ import 'package:trippocket/app/startup_error_app.dart';
 import 'package:trippocket/services/auth_service.dart';
 
 import 'auth_provider_test.dart';
+import 'expense_provider_test.dart';
 import 'itinerary_provider_test.dart';
 import 'saved_places_provider_test.dart';
 
@@ -16,10 +17,12 @@ void main() {
     final fakeAuth = FakeAuthService();
     final fakeItinerary = FakeItineraryRepository();
     final fakePlaces = FakeSavedPlacesRepository();
+    final fakeExpenses = FakeExpenseRepository();
     addTearDown(() {
       fakeAuth.dispose();
       fakeItinerary.dispose();
       fakePlaces.dispose();
+      fakeExpenses.dispose();
     });
 
     await tester.pumpWidget(
@@ -27,6 +30,7 @@ void main() {
         authService: fakeAuth,
         itineraryRepository: fakeItinerary,
         savedPlacesRepository: fakePlaces,
+        expenseRepository: fakeExpenses,
       ),
     );
     expect(find.text('Checking session...'), findsOneWidget);
@@ -43,10 +47,12 @@ void main() {
     final fakeAuth = FakeAuthService();
     final fakeItinerary = FakeItineraryRepository();
     final fakePlaces = FakeSavedPlacesRepository();
+    final fakeExpenses = FakeExpenseRepository();
     addTearDown(() {
       fakeAuth.dispose();
       fakeItinerary.dispose();
       fakePlaces.dispose();
+      fakeExpenses.dispose();
     });
 
     await tester.pumpWidget(
@@ -54,6 +60,7 @@ void main() {
         authService: fakeAuth,
         itineraryRepository: fakeItinerary,
         savedPlacesRepository: fakePlaces,
+        expenseRepository: fakeExpenses,
       ),
     );
     fakeAuth.emitUser(
@@ -62,6 +69,7 @@ void main() {
     await tester.pump();
     fakeItinerary.emitCurrent();
     fakePlaces.emitCurrent();
+    fakeExpenses.emitCurrent();
     await tester.pumpAndSettle();
 
     expect(find.text('TripPocket'), findsOneWidget);
@@ -84,10 +92,12 @@ void main() {
     final fakeAuth = FakeAuthService();
     final fakeItinerary = FakeItineraryRepository();
     final fakePlaces = FakeSavedPlacesRepository();
+    final fakeExpenses = FakeExpenseRepository();
     addTearDown(() {
       fakeAuth.dispose();
       fakeItinerary.dispose();
       fakePlaces.dispose();
+      fakeExpenses.dispose();
     });
 
     await tester.pumpWidget(
@@ -95,6 +105,7 @@ void main() {
         authService: fakeAuth,
         itineraryRepository: fakeItinerary,
         savedPlacesRepository: fakePlaces,
+        expenseRepository: fakeExpenses,
       ),
     );
     fakeAuth.emitUser(
@@ -103,6 +114,7 @@ void main() {
     await tester.pump();
     fakeItinerary.emitCurrent();
     fakePlaces.emitCurrent();
+    fakeExpenses.emitCurrent();
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Itinerary'));

@@ -6,8 +6,10 @@ import 'package:trippocket/features/dashboard/dashboard_screen.dart';
 import 'package:trippocket/features/expenses/expenses_screen.dart';
 import 'package:trippocket/features/itinerary/itinerary_screen.dart';
 import 'package:trippocket/features/places/places_screen.dart';
+import 'package:trippocket/providers/expense_provider.dart';
 import 'package:trippocket/providers/itinerary_provider.dart';
 import 'package:trippocket/providers/saved_places_provider.dart';
+import 'package:trippocket/repositories/expense_repository.dart';
 import 'package:trippocket/repositories/itinerary_repository.dart';
 import 'package:trippocket/repositories/saved_places_repository.dart';
 
@@ -18,11 +20,13 @@ class MainShell extends StatefulWidget {
     required this.uid,
     this.itineraryRepository,
     this.savedPlacesRepository,
+    this.expenseRepository,
   });
 
   final String uid;
   final ItineraryRepository? itineraryRepository;
   final SavedPlacesRepository? savedPlacesRepository;
+  final ExpenseRepository? expenseRepository;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -90,6 +94,13 @@ class _MainShellState extends State<MainShell> {
             repository:
                 widget.savedPlacesRepository ??
                 FirestoreSavedPlacesRepository(uid: widget.uid),
+          ),
+        ),
+        ChangeNotifierProvider<ExpenseProvider>(
+          create: (_) => ExpenseProvider(
+            repository:
+                widget.expenseRepository ??
+                FirestoreExpenseRepository(uid: widget.uid),
           ),
         ),
       ],

@@ -5,6 +5,7 @@ import 'package:trippocket/app/main_shell.dart';
 import 'package:trippocket/core/widgets/loading_indicator.dart';
 import 'package:trippocket/features/auth/auth_screen.dart';
 import 'package:trippocket/providers/auth_provider.dart';
+import 'package:trippocket/repositories/expense_repository.dart';
 import 'package:trippocket/repositories/itinerary_repository.dart';
 import 'package:trippocket/repositories/saved_places_repository.dart';
 
@@ -14,10 +15,12 @@ class AuthGate extends StatelessWidget {
     super.key,
     this.itineraryRepository,
     this.savedPlacesRepository,
+    this.expenseRepository,
   });
 
   final ItineraryRepository? itineraryRepository;
   final SavedPlacesRepository? savedPlacesRepository;
+  final ExpenseRepository? expenseRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +43,7 @@ class AuthGate extends StatelessWidget {
       uid: uid,
       itineraryRepository: itineraryRepository,
       savedPlacesRepository: savedPlacesRepository,
+      expenseRepository: expenseRepository,
     );
   }
 }
