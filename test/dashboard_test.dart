@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:trippocket/app/app.dart';
 import 'package:trippocket/models/itinerary_item.dart';
+import 'package:trippocket/models/saved_place.dart';
 import 'package:trippocket/services/auth_service.dart';
 
 import 'auth_provider_test.dart';
@@ -109,6 +110,17 @@ void main() {
         updatedAt: now,
       ),
     );
+    await fakePlaces.addPlace(
+      SavedPlace(
+        id: 'p1',
+        name: 'Galle Fort',
+        location: 'Galle',
+        category: 'Historical Site',
+        isVisited: true,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
 
     await tester.pumpWidget(
       TripPocketApp(
@@ -129,5 +141,6 @@ void main() {
       find.text('1 upcoming • 0 completed\nNext: Ella Rock Hike'),
       findsOneWidget,
     );
+    expect(find.text('1 saved • 1 visited • 0 to visit'), findsOneWidget);
   });
 }

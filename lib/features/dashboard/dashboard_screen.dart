@@ -6,6 +6,7 @@ import 'package:trippocket/core/widgets/section_heading.dart';
 import 'package:trippocket/features/dashboard/widgets/dashboard_summary_card.dart';
 import 'package:trippocket/providers/auth_provider.dart';
 import 'package:trippocket/providers/itinerary_provider.dart';
+import 'package:trippocket/providers/saved_places_provider.dart';
 
 /// Travel overview dashboard for TripPocket.
 class DashboardScreen extends StatelessWidget {
@@ -17,6 +18,7 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final itinerary = context.watch<ItineraryProvider>();
+    final places = context.watch<SavedPlacesProvider>();
     final email = auth.user?.email;
     final greetingName = (email != null && email.contains('@'))
         ? email.split('@').first
@@ -30,6 +32,11 @@ class DashboardScreen extends StatelessWidget {
         ? 'No itinerary items yet'
         : '${itinerary.upcomingCount} upcoming • ${itinerary.completedCount} completed'
               '${nextItem != null ? '\nNext: ${nextItem.title}' : ''}';
+    final placesSummary = places.isLoading
+        ? 'Loading saved places...'
+        : places.places.isEmpty
+        ? 'No saved places yet'
+        : '${places.totalCount} saved • ${places.visitedCount} visited • ${places.unvisitedCount} to visit';
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -87,7 +94,7 @@ class DashboardScreen extends StatelessWidget {
         DashboardSummaryCard(
           icon: Icons.place_outlined,
           title: 'Saved Places',
-          summary: 'No saved places yet',
+          summary: placesSummary,
           onTap: () => onNavigateToTab(2),
         ),
         const SizedBox(height: 12),
