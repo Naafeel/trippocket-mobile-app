@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:trippocket/core/sync/sync_state.dart';
 import 'package:trippocket/models/travel_expense.dart';
 import 'package:trippocket/repositories/expense_repository.dart';
 
@@ -43,6 +44,14 @@ class ExpenseProvider extends ChangeNotifier {
   bool get isSubmitting => _isSubmitting;
   int get pendingMutations => _pendingMutations;
   String? get errorMessage => _errorMessage;
+
+  SyncStatus get syncStatus => resolveSyncStatus(
+    isLoading: _isLoading,
+    errorMessage: _errorMessage,
+    pendingMutations: _pendingMutations,
+    hasPendingWrites: _expenses.any((expense) => expense.hasPendingWrites),
+    isFromCache: false,
+  );
   String get searchQuery => _searchQuery;
   String? get selectedCategory => _selectedCategory;
 

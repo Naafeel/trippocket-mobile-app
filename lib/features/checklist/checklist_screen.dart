@@ -5,6 +5,7 @@ import 'package:trippocket/core/widgets/content_card.dart';
 import 'package:trippocket/core/widgets/empty_state_widget.dart';
 import 'package:trippocket/core/widgets/loading_indicator.dart';
 import 'package:trippocket/core/widgets/section_heading.dart';
+import 'package:trippocket/core/widgets/sync_status_indicator.dart';
 import 'package:trippocket/features/checklist/widgets/checklist_form_sheet.dart';
 import 'package:trippocket/features/checklist/widgets/travel_readiness_indicator.dart';
 import 'package:trippocket/models/checklist_item.dart';
@@ -61,9 +62,16 @@ class ChecklistScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
         children: [
-          const SectionHeading(
-            title: 'Travel Checklist',
-            subtitle: 'Prepare essentials and pre-departure tasks.',
+          Row(
+            children: [
+              const Expanded(
+                child: SectionHeading(
+                  title: 'Travel Checklist',
+                  subtitle: 'Prepare essentials and pre-departure tasks.',
+                ),
+              ),
+              SyncStatusIndicator(status: provider.syncStatus),
+            ],
           ),
           const SizedBox(height: 12),
           TravelReadinessIndicator(

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:trippocket/core/sync/sync_state.dart';
 import 'package:trippocket/models/itinerary_item.dart';
 import 'package:trippocket/repositories/itinerary_repository.dart';
 
@@ -41,6 +42,14 @@ class ItineraryProvider extends ChangeNotifier {
   bool get isSubmitting => _isSubmitting;
   int get pendingMutations => _pendingMutations;
   String? get errorMessage => _errorMessage;
+
+  SyncStatus get syncStatus => resolveSyncStatus(
+    isLoading: _isLoading,
+    errorMessage: _errorMessage,
+    pendingMutations: _pendingMutations,
+    hasPendingWrites: _items.any((item) => item.hasPendingWrites),
+    isFromCache: false,
+  );
 
   List<ItineraryItem> get upcomingItems {
     final now = DateTime.now();

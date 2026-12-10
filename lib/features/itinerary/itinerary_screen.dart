@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:trippocket/core/widgets/empty_state_widget.dart';
 import 'package:trippocket/core/widgets/loading_indicator.dart';
 import 'package:trippocket/core/widgets/section_heading.dart';
+import 'package:trippocket/core/widgets/sync_status_indicator.dart';
 import 'package:trippocket/features/itinerary/widgets/itinerary_form_sheet.dart';
 import 'package:trippocket/features/itinerary/widgets/itinerary_timeline.dart';
 import 'package:trippocket/models/itinerary_item.dart';
@@ -62,9 +63,16 @@ class ItineraryScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionHeading(
-              title: 'Itinerary Planner',
-              subtitle: 'Organize your day-by-day travel schedule.',
+            Row(
+              children: [
+                const Expanded(
+                  child: SectionHeading(
+                    title: 'Itinerary Planner',
+                    subtitle: 'Organize your day-by-day travel schedule.',
+                  ),
+                ),
+                SyncStatusIndicator(status: provider.syncStatus),
+              ],
             ),
             if (provider.errorMessage != null) ...[
               const SizedBox(height: 12),

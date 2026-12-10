@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:trippocket/core/sync/sync_state.dart';
 import 'package:trippocket/core/widgets/content_card.dart';
 import 'package:trippocket/core/widgets/section_heading.dart';
+import 'package:trippocket/core/widgets/sync_status_indicator.dart';
 import 'package:trippocket/features/dashboard/widgets/dashboard_summary_card.dart';
 import 'package:trippocket/models/travel_expense.dart';
 import 'package:trippocket/providers/auth_provider.dart';
@@ -94,9 +96,23 @@ class DashboardScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        const SectionHeading(
-          title: 'Dashboard',
-          subtitle: 'Overview of your travel planning modules.',
+        Row(
+          children: [
+            const Expanded(
+              child: SectionHeading(
+                title: 'Dashboard',
+                subtitle: 'Overview of your travel planning modules.',
+              ),
+            ),
+            SyncStatusIndicator(
+              status: _aggregateSyncStatus([
+                itinerary.syncStatus,
+                places.syncStatus,
+                expenses.syncStatus,
+                checklist.syncStatus,
+              ]),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
         DashboardSummaryCard(
@@ -160,5 +176,13 @@ class DashboardScreen extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  SyncStatus _aggregateSyncStatus(List<SyncStatus> statuses) {
+    if (statuses.contains(SyncStatus.error)) return SyncStatus.error;
+    if (statuses.contains(SyncStatus.loading)) return SyncStatus.loading;
+    if (statuses.contains(SyncStatus.pending)) return SyncStatus.pending;
+    if (statuses.contains(SyncStatus.cached)) return SyncStatus.cached;
+    return SyncStatus.synced;
   }
 }

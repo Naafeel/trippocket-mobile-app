@@ -5,6 +5,7 @@ import 'package:trippocket/core/widgets/content_card.dart';
 import 'package:trippocket/core/widgets/empty_state_widget.dart';
 import 'package:trippocket/core/widgets/loading_indicator.dart';
 import 'package:trippocket/core/widgets/section_heading.dart';
+import 'package:trippocket/core/widgets/sync_status_indicator.dart';
 import 'package:trippocket/features/expenses/widgets/expense_form_sheet.dart';
 import 'package:trippocket/features/expenses/widgets/spending_breakdown.dart';
 import 'package:trippocket/models/travel_expense.dart';
@@ -64,9 +65,16 @@ class ExpensesScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
         children: [
-          const SectionHeading(
-            title: 'Travel Expenses',
-            subtitle: 'Monitor your trip spending in LKR.',
+          Row(
+            children: [
+              const Expanded(
+                child: SectionHeading(
+                  title: 'Travel Expenses',
+                  subtitle: 'Monitor your trip spending in LKR.',
+                ),
+              ),
+              SyncStatusIndicator(status: provider.syncStatus),
+            ],
           ),
           const SizedBox(height: 12),
           _SummaryCard(provider: provider),

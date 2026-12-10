@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:trippocket/core/sync/sync_state.dart';
 import 'package:trippocket/models/saved_place.dart';
 import 'package:trippocket/repositories/saved_places_repository.dart';
 
@@ -42,6 +43,14 @@ class SavedPlacesProvider extends ChangeNotifier {
   bool get isSubmitting => _isSubmitting;
   int get pendingMutations => _pendingMutations;
   String? get errorMessage => _errorMessage;
+
+  SyncStatus get syncStatus => resolveSyncStatus(
+    isLoading: _isLoading,
+    errorMessage: _errorMessage,
+    pendingMutations: _pendingMutations,
+    hasPendingWrites: _places.any((place) => place.hasPendingWrites),
+    isFromCache: false,
+  );
   String get searchQuery => _searchQuery;
   String? get selectedCategory => _selectedCategory;
 

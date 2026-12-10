@@ -5,6 +5,7 @@ import 'package:trippocket/core/widgets/content_card.dart';
 import 'package:trippocket/core/widgets/empty_state_widget.dart';
 import 'package:trippocket/core/widgets/loading_indicator.dart';
 import 'package:trippocket/core/widgets/section_heading.dart';
+import 'package:trippocket/core/widgets/sync_status_indicator.dart';
 import 'package:trippocket/features/places/widgets/place_form_sheet.dart';
 import 'package:trippocket/models/saved_place.dart';
 import 'package:trippocket/providers/saved_places_provider.dart';
@@ -81,9 +82,17 @@ class PlacesScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionHeading(
-              title: 'Saved Places',
-              subtitle: 'Keep track of destinations and points of interest.',
+            Row(
+              children: [
+                const Expanded(
+                  child: SectionHeading(
+                    title: 'Saved Places',
+                    subtitle:
+                        'Keep track of destinations and points of interest.',
+                  ),
+                ),
+                SyncStatusIndicator(status: provider.syncStatus),
+              ],
             ),
             const SizedBox(height: 12),
             TextField(

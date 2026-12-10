@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:trippocket/core/sync/sync_state.dart';
 import 'package:trippocket/models/checklist_item.dart';
 import 'package:trippocket/repositories/checklist_repository.dart';
 
@@ -44,6 +45,14 @@ class ChecklistProvider extends ChangeNotifier {
   bool get isSubmitting => _isSubmitting;
   int get pendingMutations => _pendingMutations;
   String? get errorMessage => _errorMessage;
+
+  SyncStatus get syncStatus => resolveSyncStatus(
+    isLoading: _isLoading,
+    errorMessage: _errorMessage,
+    pendingMutations: _pendingMutations,
+    hasPendingWrites: _items.any((item) => item.hasPendingWrites),
+    isFromCache: false,
+  );
   ChecklistFilter get filter => _filter;
 
   int get totalCount => _items.length;
