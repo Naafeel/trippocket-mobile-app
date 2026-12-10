@@ -7,14 +7,22 @@ import 'package:trippocket/features/expenses/expenses_screen.dart';
 import 'package:trippocket/features/itinerary/itinerary_screen.dart';
 import 'package:trippocket/features/places/places_screen.dart';
 import 'package:trippocket/providers/itinerary_provider.dart';
+import 'package:trippocket/providers/saved_places_provider.dart';
 import 'package:trippocket/repositories/itinerary_repository.dart';
+import 'package:trippocket/repositories/saved_places_repository.dart';
 
 /// Main five-destination navigation shell for TripPocket.
 class MainShell extends StatefulWidget {
-  const MainShell({super.key, required this.uid, this.itineraryRepository});
+  const MainShell({
+    super.key,
+    required this.uid,
+    this.itineraryRepository,
+    this.savedPlacesRepository,
+  });
 
   final String uid;
   final ItineraryRepository? itineraryRepository;
+  final SavedPlacesRepository? savedPlacesRepository;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -68,12 +76,23 @@ class _MainShellState extends State<MainShell> {
       const ChecklistScreen(),
     ];
 
-    return ChangeNotifierProvider<ItineraryProvider>(
-      create: (_) => ItineraryProvider(
-        repository:
-            widget.itineraryRepository ??
-            FirestoreItineraryRepository(uid: widget.uid),
-      ),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<ItineraryProvider>(
+          create: (_) => ItineraryProvider(
+            repository:
+                widget.itineraryRepository ??
+                FirestoreItineraryRepository(uid: widget.uid),
+          ),
+        ),
+        ChangeNotifierProvider<SavedPlacesProvider>(
+          create: (_) => SavedPlacesProvider(
+            repository:
+                widget.savedPlacesRepository ??
+                FirestoreSavedPlacesRepository(uid: widget.uid),
+          ),
+        ),
+      ],
       child: Scaffold(
         appBar: AppBar(title: const Text('TripPocket')),
         body: IndexedStack(index: _selectedIndex, children: screens),

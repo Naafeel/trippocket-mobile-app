@@ -5,14 +5,21 @@ import 'package:trippocket/app/auth_gate.dart';
 import 'package:trippocket/core/theme/app_theme.dart';
 import 'package:trippocket/providers/auth_provider.dart';
 import 'package:trippocket/repositories/itinerary_repository.dart';
+import 'package:trippocket/repositories/saved_places_repository.dart';
 import 'package:trippocket/services/auth_service.dart';
 
 /// Root application widget for TripPocket.
 class TripPocketApp extends StatelessWidget {
-  const TripPocketApp({super.key, this.authService, this.itineraryRepository});
+  const TripPocketApp({
+    super.key,
+    this.authService,
+    this.itineraryRepository,
+    this.savedPlacesRepository,
+  });
 
   final AuthService? authService;
   final ItineraryRepository? itineraryRepository;
+  final SavedPlacesRepository? savedPlacesRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +29,10 @@ class TripPocketApp extends StatelessWidget {
       child: MaterialApp(
         title: 'TripPocket',
         theme: AppTheme.lightTheme,
-        home: AuthGate(itineraryRepository: itineraryRepository),
+        home: AuthGate(
+          itineraryRepository: itineraryRepository,
+          savedPlacesRepository: savedPlacesRepository,
+        ),
       ),
     );
   }

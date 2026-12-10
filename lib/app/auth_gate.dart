@@ -6,12 +6,18 @@ import 'package:trippocket/core/widgets/loading_indicator.dart';
 import 'package:trippocket/features/auth/auth_screen.dart';
 import 'package:trippocket/providers/auth_provider.dart';
 import 'package:trippocket/repositories/itinerary_repository.dart';
+import 'package:trippocket/repositories/saved_places_repository.dart';
 
 /// Routes between loading, authentication, and the main application shell.
 class AuthGate extends StatelessWidget {
-  const AuthGate({super.key, this.itineraryRepository});
+  const AuthGate({
+    super.key,
+    this.itineraryRepository,
+    this.savedPlacesRepository,
+  });
 
   final ItineraryRepository? itineraryRepository;
+  final SavedPlacesRepository? savedPlacesRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +39,7 @@ class AuthGate extends StatelessWidget {
       key: ValueKey(uid),
       uid: uid,
       itineraryRepository: itineraryRepository,
+      savedPlacesRepository: savedPlacesRepository,
     );
   }
 }
