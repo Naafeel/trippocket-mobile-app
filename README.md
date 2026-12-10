@@ -57,5 +57,5 @@ TripPocket consolidates essential travel planning tools into a single Android ap
 
 ## Current Development Status
 
-- **Completed:** Flutter Android project initialization inside the existing Git repository.
-- **In Progress / Planned:** Application identity configuration, Firebase integration (`trippocket-k2635857`), architecture setup, authentication, five core feature screens, offline synchronization, testing, and release preparation. See [docs/development-roadmap.md](docs/development-roadmap.md) for details.
+- **Completed:** Flutter Android project initialization, Firebase integration (`trippocket-k2635857`), Material 3 theme, five-destination navigation shell, Firebase Email/Password authentication, and all five core functional screens (Dashboard, Itinerary Planner with custom timeline, Saved Places with search/filtering, Travel Expenses in LKR with custom spending breakdown, and Travel Checklist with custom readiness indicator), verified with 33 automated unit and widget tests using injectable fake repositories.
+- **Pending:** Live Android emulator runtime verification, offline persistent cache testing, and release preparation. See [docs/development-roadmap.md](docs/development-roadmap.md) for details.

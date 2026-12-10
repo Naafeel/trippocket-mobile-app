@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:trippocket/app/app.dart';
+import 'package:trippocket/models/checklist_item.dart';
 import 'package:trippocket/models/itinerary_item.dart';
 import 'package:trippocket/models/saved_place.dart';
 import 'package:trippocket/models/travel_expense.dart';
@@ -156,6 +157,16 @@ void main() {
         updatedAt: now,
       ),
     );
+    await fakeChecklist.addItem(
+      ChecklistItem(
+        id: 'c1',
+        title: 'Passport',
+        category: 'Travel Documents',
+        isCompleted: true,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
 
     await tester.pumpWidget(
       TripPocketApp(
@@ -185,5 +196,7 @@ void main() {
       find.text('LKR 1250.00 • 1 expenses\nToday: LKR 1250.00'),
       findsOneWidget,
     );
+    await tester.scrollUntilVisible(find.text('1 / 1 packed (100%)'), 200);
+    expect(find.text('1 / 1 packed (100%)'), findsOneWidget);
   });
 }
