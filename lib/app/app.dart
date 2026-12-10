@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:trippocket/app/auth_gate.dart';
 import 'package:trippocket/core/theme/app_theme.dart';
 import 'package:trippocket/providers/auth_provider.dart';
+import 'package:trippocket/repositories/checklist_repository.dart';
 import 'package:trippocket/repositories/expense_repository.dart';
 import 'package:trippocket/repositories/itinerary_repository.dart';
 import 'package:trippocket/repositories/saved_places_repository.dart';
@@ -17,12 +18,14 @@ class TripPocketApp extends StatelessWidget {
     this.itineraryRepository,
     this.savedPlacesRepository,
     this.expenseRepository,
+    this.checklistRepository,
   });
 
   final AuthService? authService;
   final ItineraryRepository? itineraryRepository;
   final SavedPlacesRepository? savedPlacesRepository;
   final ExpenseRepository? expenseRepository;
+  final ChecklistRepository? checklistRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +39,7 @@ class TripPocketApp extends StatelessWidget {
           itineraryRepository: itineraryRepository,
           savedPlacesRepository: savedPlacesRepository,
           expenseRepository: expenseRepository,
+          checklistRepository: checklistRepository,
         ),
       ),
     );

@@ -8,6 +8,7 @@ import 'package:trippocket/models/travel_expense.dart';
 import 'package:trippocket/services/auth_service.dart';
 
 import 'auth_provider_test.dart';
+import 'checklist_provider_test.dart';
 import 'expense_provider_test.dart';
 import 'itinerary_provider_test.dart';
 import 'saved_places_provider_test.dart';
@@ -20,11 +21,13 @@ void main() {
     final fakeItinerary = FakeItineraryRepository();
     final fakePlaces = FakeSavedPlacesRepository();
     final fakeExpenses = FakeExpenseRepository();
+    final fakeChecklist = FakeChecklistRepository();
     addTearDown(() {
       fakeAuth.dispose();
       fakeItinerary.dispose();
       fakePlaces.dispose();
       fakeExpenses.dispose();
+      fakeChecklist.dispose();
     });
 
     await tester.pumpWidget(
@@ -33,6 +36,7 @@ void main() {
         itineraryRepository: fakeItinerary,
         savedPlacesRepository: fakePlaces,
         expenseRepository: fakeExpenses,
+        checklistRepository: fakeChecklist,
       ),
     );
     fakeAuth.emitUser(
@@ -42,6 +46,7 @@ void main() {
     fakeItinerary.emitCurrent();
     fakePlaces.emitCurrent();
     fakeExpenses.emitCurrent();
+    fakeChecklist.emitCurrent();
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome, naafeel'), findsOneWidget);
@@ -66,11 +71,13 @@ void main() {
     final fakeItinerary = FakeItineraryRepository();
     final fakePlaces = FakeSavedPlacesRepository();
     final fakeExpenses = FakeExpenseRepository();
+    final fakeChecklist = FakeChecklistRepository();
     addTearDown(() {
       fakeAuth.dispose();
       fakeItinerary.dispose();
       fakePlaces.dispose();
       fakeExpenses.dispose();
+      fakeChecklist.dispose();
     });
 
     await tester.pumpWidget(
@@ -79,6 +86,7 @@ void main() {
         itineraryRepository: fakeItinerary,
         savedPlacesRepository: fakePlaces,
         expenseRepository: fakeExpenses,
+        checklistRepository: fakeChecklist,
       ),
     );
     fakeAuth.emitUser(
@@ -88,6 +96,7 @@ void main() {
     fakeItinerary.emitCurrent();
     fakePlaces.emitCurrent();
     fakeExpenses.emitCurrent();
+    fakeChecklist.emitCurrent();
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Sign Out'));
@@ -103,11 +112,13 @@ void main() {
     final fakeItinerary = FakeItineraryRepository();
     final fakePlaces = FakeSavedPlacesRepository();
     final fakeExpenses = FakeExpenseRepository();
+    final fakeChecklist = FakeChecklistRepository();
     addTearDown(() {
       fakeAuth.dispose();
       fakeItinerary.dispose();
       fakePlaces.dispose();
       fakeExpenses.dispose();
+      fakeChecklist.dispose();
     });
 
     final now = DateTime.now();
@@ -152,6 +163,7 @@ void main() {
         itineraryRepository: fakeItinerary,
         savedPlacesRepository: fakePlaces,
         expenseRepository: fakeExpenses,
+        checklistRepository: fakeChecklist,
       ),
     );
     fakeAuth.emitUser(
@@ -161,6 +173,7 @@ void main() {
     fakeItinerary.emitCurrent();
     fakePlaces.emitCurrent();
     fakeExpenses.emitCurrent();
+    fakeChecklist.emitCurrent();
     await tester.pumpAndSettle();
 
     expect(

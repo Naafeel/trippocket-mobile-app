@@ -6,9 +6,11 @@ import 'package:trippocket/features/dashboard/dashboard_screen.dart';
 import 'package:trippocket/features/expenses/expenses_screen.dart';
 import 'package:trippocket/features/itinerary/itinerary_screen.dart';
 import 'package:trippocket/features/places/places_screen.dart';
+import 'package:trippocket/providers/checklist_provider.dart';
 import 'package:trippocket/providers/expense_provider.dart';
 import 'package:trippocket/providers/itinerary_provider.dart';
 import 'package:trippocket/providers/saved_places_provider.dart';
+import 'package:trippocket/repositories/checklist_repository.dart';
 import 'package:trippocket/repositories/expense_repository.dart';
 import 'package:trippocket/repositories/itinerary_repository.dart';
 import 'package:trippocket/repositories/saved_places_repository.dart';
@@ -21,12 +23,14 @@ class MainShell extends StatefulWidget {
     this.itineraryRepository,
     this.savedPlacesRepository,
     this.expenseRepository,
+    this.checklistRepository,
   });
 
   final String uid;
   final ItineraryRepository? itineraryRepository;
   final SavedPlacesRepository? savedPlacesRepository;
   final ExpenseRepository? expenseRepository;
+  final ChecklistRepository? checklistRepository;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -101,6 +105,13 @@ class _MainShellState extends State<MainShell> {
             repository:
                 widget.expenseRepository ??
                 FirestoreExpenseRepository(uid: widget.uid),
+          ),
+        ),
+        ChangeNotifierProvider<ChecklistProvider>(
+          create: (_) => ChecklistProvider(
+            repository:
+                widget.checklistRepository ??
+                FirestoreChecklistRepository(uid: widget.uid),
           ),
         ),
       ],
