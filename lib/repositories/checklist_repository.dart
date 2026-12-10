@@ -1,10 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'package:trippocket/core/sync/collection_snapshot.dart';
 import 'package:trippocket/models/checklist_item.dart';
 
 /// Contract for checklist data access, injectable for testing.
 abstract class ChecklistRepository {
-  Stream<List<ChecklistItem>> watchItems();
+  Stream<CollectionSnapshot<ChecklistItem>> watchItems();
   Future<void> addItem(ChecklistItem item);
   Future<void> updateItem(ChecklistItem item);
   Future<void> deleteItem(String itemId);
@@ -24,14 +25,18 @@ class FirestoreChecklistRepository implements ChecklistRepository {
   final CollectionReference<Map<String, dynamic>> _collection;
 
   @override
-  Stream<List<ChecklistItem>> watchItems() {
+  Stream<CollectionSnapshot<ChecklistItem>> watchItems() {
     return _collection
         .orderBy('createdAt')
         .snapshots(includeMetadataChanges: true)
         .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => ChecklistItem.fromFirestore(doc))
-              .toList(),
+          (snapshot) => CollectionSnapshot<ChecklistItem>(
+            items: snapshot.docs
+                .map((doc) => ChecklistItem.fromFirestore(doc))
+                .toList(),
+            isFromCache: snapshot.metadata.isFromCache,
+            hasPendingWrites: snapshot.metadata.hasPendingWrites,
+          ),
         );
   }
 

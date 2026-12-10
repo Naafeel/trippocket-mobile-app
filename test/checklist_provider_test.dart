@@ -3,22 +3,29 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:trippocket/core/sync/collection_snapshot.dart';
 import 'package:trippocket/models/checklist_item.dart';
 import 'package:trippocket/providers/checklist_provider.dart';
 import 'package:trippocket/repositories/checklist_repository.dart';
 
 class FakeChecklistRepository implements ChecklistRepository {
-  final StreamController<List<ChecklistItem>> _controller =
-      StreamController<List<ChecklistItem>>.broadcast();
+  final StreamController<CollectionSnapshot<ChecklistItem>> _controller =
+      StreamController<CollectionSnapshot<ChecklistItem>>.broadcast();
   final List<ChecklistItem> _items = [];
   bool shouldFail = false;
   int _nextId = 1;
 
   @override
-  Stream<List<ChecklistItem>> watchItems() => _controller.stream;
+  Stream<CollectionSnapshot<ChecklistItem>> watchItems() => _controller.stream;
 
-  void emitCurrent() {
-    _controller.add(List<ChecklistItem>.from(_items));
+  void emitCurrent({bool isFromCache = false, bool hasPendingWrites = false}) {
+    _controller.add(
+      CollectionSnapshot<ChecklistItem>(
+        items: List<ChecklistItem>.from(_items),
+        isFromCache: isFromCache,
+        hasPendingWrites: hasPendingWrites,
+      ),
+    );
   }
 
   @override

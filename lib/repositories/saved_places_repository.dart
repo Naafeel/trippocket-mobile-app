@@ -1,10 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'package:trippocket/core/sync/collection_snapshot.dart';
 import 'package:trippocket/models/saved_place.dart';
 
 /// Contract for saved places data access, injectable for testing.
 abstract class SavedPlacesRepository {
-  Stream<List<SavedPlace>> watchPlaces();
+  Stream<CollectionSnapshot<SavedPlace>> watchPlaces();
   Future<void> addPlace(SavedPlace place);
   Future<void> updatePlace(SavedPlace place);
   Future<void> deletePlace(String placeId);
@@ -24,14 +25,18 @@ class FirestoreSavedPlacesRepository implements SavedPlacesRepository {
   final CollectionReference<Map<String, dynamic>> _collection;
 
   @override
-  Stream<List<SavedPlace>> watchPlaces() {
+  Stream<CollectionSnapshot<SavedPlace>> watchPlaces() {
     return _collection
         .orderBy('createdAt', descending: true)
         .snapshots(includeMetadataChanges: true)
         .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => SavedPlace.fromFirestore(doc))
-              .toList(),
+          (snapshot) => CollectionSnapshot<SavedPlace>(
+            items: snapshot.docs
+                .map((doc) => SavedPlace.fromFirestore(doc))
+                .toList(),
+            isFromCache: snapshot.metadata.isFromCache,
+            hasPendingWrites: snapshot.metadata.hasPendingWrites,
+          ),
         );
   }
 

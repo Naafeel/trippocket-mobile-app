@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:trippocket/core/sync/collection_snapshot.dart';
 import 'package:trippocket/core/sync/sync_state.dart';
 import 'package:trippocket/models/saved_place.dart';
 import 'package:trippocket/repositories/saved_places_repository.dart';
@@ -12,44 +13,52 @@ class SavedPlacesProvider extends ChangeNotifier {
   SavedPlacesProvider({required SavedPlacesRepository repository})
     : _repository = repository {
     _subscription = _repository.watchPlaces().listen(
-      (places) {
-        _places = List<SavedPlace>.from(places);
+      (snapshot) {
+        _places = List<SavedPlace>.from(snapshot.items);
+        _isFromCache = snapshot.isFromCache;
+        _snapshotHasPendingWrites = snapshot.hasPendingWrites;
         _isLoading = false;
-        _errorMessage = null;
+        _readErrorMessage = null;
         notifyListeners();
       },
       onError: (_) {
         _isLoading = false;
-        _errorMessage = 'Unable to load saved places. Please try again.';
+        _readErrorMessage = 'Unable to load saved places. Please try again.';
         notifyListeners();
       },
     );
   }
 
   final SavedPlacesRepository _repository;
-  StreamSubscription<List<SavedPlace>>? _subscription;
+  StreamSubscription<CollectionSnapshot<SavedPlace>>? _subscription;
 
   List<SavedPlace> _places = const [];
   bool _isLoading = true;
   bool _isSubmitting = false;
   bool _isDisposed = false;
+  bool _isFromCache = false;
+  bool _snapshotHasPendingWrites = false;
   int _pendingMutations = 0;
-  String? _errorMessage;
+  String? _readErrorMessage;
+  String? _writeErrorMessage;
   String _searchQuery = '';
   String? _selectedCategory;
 
   List<SavedPlace> get places => List.unmodifiable(_places);
   bool get isLoading => _isLoading;
   bool get isSubmitting => _isSubmitting;
+  bool get isFromCache => _isFromCache;
   int get pendingMutations => _pendingMutations;
-  String? get errorMessage => _errorMessage;
+  String? get errorMessage => _writeErrorMessage ?? _readErrorMessage;
 
   SyncStatus get syncStatus => resolveSyncStatus(
     isLoading: _isLoading,
-    errorMessage: _errorMessage,
+    errorMessage: errorMessage,
     pendingMutations: _pendingMutations,
-    hasPendingWrites: _places.any((place) => place.hasPendingWrites),
-    isFromCache: false,
+    hasPendingWrites:
+        _snapshotHasPendingWrites ||
+        _places.any((place) => place.hasPendingWrites),
+    isFromCache: _isFromCache,
   );
   String get searchQuery => _searchQuery;
   String? get selectedCategory => _selectedCategory;
@@ -86,8 +95,9 @@ class SavedPlacesProvider extends ChangeNotifier {
   }
 
   void clearError() {
-    if (_errorMessage != null) {
-      _errorMessage = null;
+    if (_readErrorMessage != null || _writeErrorMessage != null) {
+      _readErrorMessage = null;
+      _writeErrorMessage = null;
       notifyListeners();
     }
   }
@@ -132,28 +142,36 @@ class SavedPlacesProvider extends ChangeNotifier {
     if (_isSubmitting) return false;
     _isSubmitting = true;
     _pendingMutations++;
-    _errorMessage = null;
+    _writeErrorMessage = null;
     notifyListeners();
 
-    unawaited(
-      action().then(
-        (_) {
-          if (_isDisposed) return;
-          if (_pendingMutations > 0) _pendingMutations--;
-          notifyListeners();
-        },
-        onError: (_) {
-          if (_isDisposed) return;
-          if (_pendingMutations > 0) _pendingMutations--;
-          _errorMessage = 'Unable to save place changes. Please try again.';
-          notifyListeners();
-        },
-      ),
-    );
-
-    _isSubmitting = false;
-    notifyListeners();
-    return true;
+    try {
+      unawaited(
+        action().then(
+          (_) {
+            if (_isDisposed) return;
+            if (_pendingMutations > 0) _pendingMutations--;
+            notifyListeners();
+          },
+          onError: (_) {
+            if (_isDisposed) return;
+            if (_pendingMutations > 0) _pendingMutations--;
+            _writeErrorMessage =
+                'Unable to save place changes. Please try again.';
+            notifyListeners();
+          },
+        ),
+      );
+      _isSubmitting = false;
+      notifyListeners();
+      return true;
+    } catch (_) {
+      if (_pendingMutations > 0) _pendingMutations--;
+      _writeErrorMessage = 'Unable to save place changes. Please try again.';
+      _isSubmitting = false;
+      notifyListeners();
+      return false;
+    }
   }
 
   @override

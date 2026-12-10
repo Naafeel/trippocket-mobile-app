@@ -1,10 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'package:trippocket/core/sync/collection_snapshot.dart';
 import 'package:trippocket/models/travel_expense.dart';
 
 /// Contract for travel expense data access, injectable for testing.
 abstract class ExpenseRepository {
-  Stream<List<TravelExpense>> watchExpenses();
+  Stream<CollectionSnapshot<TravelExpense>> watchExpenses();
   Future<void> addExpense(TravelExpense expense);
   Future<void> updateExpense(TravelExpense expense);
   Future<void> deleteExpense(String expenseId);
@@ -23,14 +24,18 @@ class FirestoreExpenseRepository implements ExpenseRepository {
   final CollectionReference<Map<String, dynamic>> _collection;
 
   @override
-  Stream<List<TravelExpense>> watchExpenses() {
+  Stream<CollectionSnapshot<TravelExpense>> watchExpenses() {
     return _collection
         .orderBy('expenseDate', descending: true)
         .snapshots(includeMetadataChanges: true)
         .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => TravelExpense.fromFirestore(doc))
-              .toList(),
+          (snapshot) => CollectionSnapshot<TravelExpense>(
+            items: snapshot.docs
+                .map((doc) => TravelExpense.fromFirestore(doc))
+                .toList(),
+            isFromCache: snapshot.metadata.isFromCache,
+            hasPendingWrites: snapshot.metadata.hasPendingWrites,
+          ),
         );
   }
 

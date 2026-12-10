@@ -3,22 +3,29 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:trippocket/core/sync/collection_snapshot.dart';
 import 'package:trippocket/models/saved_place.dart';
 import 'package:trippocket/providers/saved_places_provider.dart';
 import 'package:trippocket/repositories/saved_places_repository.dart';
 
 class FakeSavedPlacesRepository implements SavedPlacesRepository {
-  final StreamController<List<SavedPlace>> _controller =
-      StreamController<List<SavedPlace>>.broadcast();
+  final StreamController<CollectionSnapshot<SavedPlace>> _controller =
+      StreamController<CollectionSnapshot<SavedPlace>>.broadcast();
   final List<SavedPlace> _places = [];
   bool shouldFail = false;
   int _nextId = 1;
 
   @override
-  Stream<List<SavedPlace>> watchPlaces() => _controller.stream;
+  Stream<CollectionSnapshot<SavedPlace>> watchPlaces() => _controller.stream;
 
-  void emitCurrent() {
-    _controller.add(List<SavedPlace>.from(_places));
+  void emitCurrent({bool isFromCache = false, bool hasPendingWrites = false}) {
+    _controller.add(
+      CollectionSnapshot<SavedPlace>(
+        items: List<SavedPlace>.from(_places),
+        isFromCache: isFromCache,
+        hasPendingWrites: hasPendingWrites,
+      ),
+    );
   }
 
   @override

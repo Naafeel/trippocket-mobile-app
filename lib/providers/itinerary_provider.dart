@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:trippocket/core/sync/collection_snapshot.dart';
 import 'package:trippocket/core/sync/sync_state.dart';
 import 'package:trippocket/models/itinerary_item.dart';
 import 'package:trippocket/repositories/itinerary_repository.dart';
@@ -12,43 +13,51 @@ class ItineraryProvider extends ChangeNotifier {
   ItineraryProvider({required ItineraryRepository repository})
     : _repository = repository {
     _subscription = _repository.watchItems().listen(
-      (items) {
-        _items = List<ItineraryItem>.from(items)
+      (snapshot) {
+        _items = List<ItineraryItem>.from(snapshot.items)
           ..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
+        _isFromCache = snapshot.isFromCache;
+        _snapshotHasPendingWrites = snapshot.hasPendingWrites;
         _isLoading = false;
-        _errorMessage = null;
+        _readErrorMessage = null;
         notifyListeners();
       },
       onError: (_) {
         _isLoading = false;
-        _errorMessage = 'Unable to load itinerary items. Please try again.';
+        _readErrorMessage = 'Unable to load itinerary items. Please try again.';
         notifyListeners();
       },
     );
   }
 
   final ItineraryRepository _repository;
-  StreamSubscription<List<ItineraryItem>>? _subscription;
+  StreamSubscription<CollectionSnapshot<ItineraryItem>>? _subscription;
 
   List<ItineraryItem> _items = const [];
   bool _isLoading = true;
   bool _isSubmitting = false;
   bool _isDisposed = false;
+  bool _isFromCache = false;
+  bool _snapshotHasPendingWrites = false;
   int _pendingMutations = 0;
-  String? _errorMessage;
+  String? _readErrorMessage;
+  String? _writeErrorMessage;
 
   List<ItineraryItem> get items => List.unmodifiable(_items);
   bool get isLoading => _isLoading;
   bool get isSubmitting => _isSubmitting;
+  bool get isFromCache => _isFromCache;
   int get pendingMutations => _pendingMutations;
-  String? get errorMessage => _errorMessage;
+  String? get errorMessage => _writeErrorMessage ?? _readErrorMessage;
 
   SyncStatus get syncStatus => resolveSyncStatus(
     isLoading: _isLoading,
-    errorMessage: _errorMessage,
+    errorMessage: errorMessage,
     pendingMutations: _pendingMutations,
-    hasPendingWrites: _items.any((item) => item.hasPendingWrites),
-    isFromCache: false,
+    hasPendingWrites:
+        _snapshotHasPendingWrites ||
+        _items.any((item) => item.hasPendingWrites),
+    isFromCache: _isFromCache,
   );
 
   List<ItineraryItem> get upcomingItems {
@@ -64,8 +73,9 @@ class ItineraryProvider extends ChangeNotifier {
       upcomingItems.isEmpty ? null : upcomingItems.first;
 
   void clearError() {
-    if (_errorMessage != null) {
-      _errorMessage = null;
+    if (_readErrorMessage != null || _writeErrorMessage != null) {
+      _readErrorMessage = null;
+      _writeErrorMessage = null;
       notifyListeners();
     }
   }
@@ -110,28 +120,37 @@ class ItineraryProvider extends ChangeNotifier {
     if (_isSubmitting) return false;
     _isSubmitting = true;
     _pendingMutations++;
-    _errorMessage = null;
+    _writeErrorMessage = null;
     notifyListeners();
 
-    unawaited(
-      action().then(
-        (_) {
-          if (_isDisposed) return;
-          if (_pendingMutations > 0) _pendingMutations--;
-          notifyListeners();
-        },
-        onError: (_) {
-          if (_isDisposed) return;
-          if (_pendingMutations > 0) _pendingMutations--;
-          _errorMessage = 'Unable to save itinerary changes. Please try again.';
-          notifyListeners();
-        },
-      ),
-    );
-
-    _isSubmitting = false;
-    notifyListeners();
-    return true;
+    try {
+      unawaited(
+        action().then(
+          (_) {
+            if (_isDisposed) return;
+            if (_pendingMutations > 0) _pendingMutations--;
+            notifyListeners();
+          },
+          onError: (_) {
+            if (_isDisposed) return;
+            if (_pendingMutations > 0) _pendingMutations--;
+            _writeErrorMessage =
+                'Unable to save itinerary changes. Please try again.';
+            notifyListeners();
+          },
+        ),
+      );
+      _isSubmitting = false;
+      notifyListeners();
+      return true;
+    } catch (_) {
+      if (_pendingMutations > 0) _pendingMutations--;
+      _writeErrorMessage =
+          'Unable to save itinerary changes. Please try again.';
+      _isSubmitting = false;
+      notifyListeners();
+      return false;
+    }
   }
 
   @override

@@ -3,22 +3,30 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:trippocket/core/sync/collection_snapshot.dart';
 import 'package:trippocket/models/travel_expense.dart';
 import 'package:trippocket/providers/expense_provider.dart';
 import 'package:trippocket/repositories/expense_repository.dart';
 
 class FakeExpenseRepository implements ExpenseRepository {
-  final StreamController<List<TravelExpense>> _controller =
-      StreamController<List<TravelExpense>>.broadcast();
+  final StreamController<CollectionSnapshot<TravelExpense>> _controller =
+      StreamController<CollectionSnapshot<TravelExpense>>.broadcast();
   final List<TravelExpense> _expenses = [];
   bool shouldFail = false;
   int _nextId = 1;
 
   @override
-  Stream<List<TravelExpense>> watchExpenses() => _controller.stream;
+  Stream<CollectionSnapshot<TravelExpense>> watchExpenses() =>
+      _controller.stream;
 
-  void emitCurrent() {
-    _controller.add(List<TravelExpense>.from(_expenses));
+  void emitCurrent({bool isFromCache = false, bool hasPendingWrites = false}) {
+    _controller.add(
+      CollectionSnapshot<TravelExpense>(
+        items: List<TravelExpense>.from(_expenses),
+        isFromCache: isFromCache,
+        hasPendingWrites: hasPendingWrites,
+      ),
+    );
   }
 
   @override

@@ -3,22 +3,29 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:trippocket/core/sync/collection_snapshot.dart';
 import 'package:trippocket/models/itinerary_item.dart';
 import 'package:trippocket/providers/itinerary_provider.dart';
 import 'package:trippocket/repositories/itinerary_repository.dart';
 
 class FakeItineraryRepository implements ItineraryRepository {
-  final StreamController<List<ItineraryItem>> _controller =
-      StreamController<List<ItineraryItem>>.broadcast();
+  final StreamController<CollectionSnapshot<ItineraryItem>> _controller =
+      StreamController<CollectionSnapshot<ItineraryItem>>.broadcast();
   final List<ItineraryItem> _items = [];
   bool shouldFail = false;
   int _nextId = 1;
 
   @override
-  Stream<List<ItineraryItem>> watchItems() => _controller.stream;
+  Stream<CollectionSnapshot<ItineraryItem>> watchItems() => _controller.stream;
 
-  void emitCurrent() {
-    _controller.add(List<ItineraryItem>.from(_items));
+  void emitCurrent({bool isFromCache = false, bool hasPendingWrites = false}) {
+    _controller.add(
+      CollectionSnapshot<ItineraryItem>(
+        items: List<ItineraryItem>.from(_items),
+        isFromCache: isFromCache,
+        hasPendingWrites: hasPendingWrites,
+      ),
+    );
   }
 
   @override

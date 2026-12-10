@@ -1,10 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'package:trippocket/core/sync/collection_snapshot.dart';
 import 'package:trippocket/models/itinerary_item.dart';
 
 /// Contract for itinerary data access, injectable for testing.
 abstract class ItineraryRepository {
-  Stream<List<ItineraryItem>> watchItems();
+  Stream<CollectionSnapshot<ItineraryItem>> watchItems();
   Future<void> addItem(ItineraryItem item);
   Future<void> updateItem(ItineraryItem item);
   Future<void> deleteItem(String itemId);
@@ -24,14 +25,18 @@ class FirestoreItineraryRepository implements ItineraryRepository {
   final CollectionReference<Map<String, dynamic>> _collection;
 
   @override
-  Stream<List<ItineraryItem>> watchItems() {
+  Stream<CollectionSnapshot<ItineraryItem>> watchItems() {
     return _collection
         .orderBy('scheduledAt')
         .snapshots(includeMetadataChanges: true)
         .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => ItineraryItem.fromFirestore(doc))
-              .toList(),
+          (snapshot) => CollectionSnapshot<ItineraryItem>(
+            items: snapshot.docs
+                .map((doc) => ItineraryItem.fromFirestore(doc))
+                .toList(),
+            isFromCache: snapshot.metadata.isFromCache,
+            hasPendingWrites: snapshot.metadata.hasPendingWrites,
+          ),
         );
   }
 

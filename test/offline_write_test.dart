@@ -2,25 +2,37 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:trippocket/core/sync/collection_snapshot.dart';
+import 'package:trippocket/core/sync/sync_state.dart';
 import 'package:trippocket/models/itinerary_item.dart';
 import 'package:trippocket/providers/itinerary_provider.dart';
 import 'package:trippocket/repositories/itinerary_repository.dart';
 
 class _DelayedItineraryRepository implements ItineraryRepository {
-  final StreamController<List<ItineraryItem>> _controller =
-      StreamController<List<ItineraryItem>>.broadcast();
+  final StreamController<CollectionSnapshot<ItineraryItem>> _controller =
+      StreamController<CollectionSnapshot<ItineraryItem>>.broadcast();
   final List<Completer<void>> pendingCompleters = [];
   final List<ItineraryItem> _items = [];
 
   @override
-  Stream<List<ItineraryItem>> watchItems() => _controller.stream;
+  Stream<CollectionSnapshot<ItineraryItem>> watchItems() => _controller.stream;
+
+  void emitSnapshot({bool isFromCache = false, bool hasPendingWrites = false}) {
+    _controller.add(
+      CollectionSnapshot<ItineraryItem>(
+        items: List<ItineraryItem>.from(_items),
+        isFromCache: isFromCache,
+        hasPendingWrites: hasPendingWrites,
+      ),
+    );
+  }
 
   @override
   Future<void> addItem(ItineraryItem item) {
     final completer = Completer<void>();
     pendingCompleters.add(completer);
     _items.add(item.copyWith(id: 'item-${pendingCompleters.length}'));
-    _controller.add(List<ItineraryItem>.from(_items));
+    emitSnapshot(isFromCache: true, hasPendingWrites: true);
     return completer.future;
   }
 
@@ -121,4 +133,26 @@ void main() {
 
     repo.dispose();
   });
+
+  test(
+    'distinguishes cached snapshots from server-confirmed snapshots',
+    () async {
+      final repo = _DelayedItineraryRepository();
+      final provider = ItineraryProvider(repository: repo);
+      addTearDown(() {
+        provider.dispose();
+        repo.dispose();
+      });
+
+      repo.emitSnapshot(isFromCache: true, hasPendingWrites: false);
+      await Future<void>.delayed(Duration.zero);
+      expect(provider.isFromCache, isTrue);
+      expect(provider.syncStatus, SyncStatus.cached);
+
+      repo.emitSnapshot(isFromCache: false, hasPendingWrites: false);
+      await Future<void>.delayed(Duration.zero);
+      expect(provider.isFromCache, isFalse);
+      expect(provider.syncStatus, SyncStatus.synced);
+    },
+  );
 }
