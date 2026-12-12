@@ -1,16 +1,12 @@
 # TripPocket Development Roadmap
 
-This document tracks the planned development milestones for **TripPocket** (`CI6330` Coursework 2).
+This document tracks the development milestones for **TripPocket** (`CI6330` Coursework 2, `v1.0.0+1`).
 
-## Completed
+## Completed (v1.0.0)
 
-- **Project Initialization & Identity:** Created the Flutter Android project (`com.naafeel.trippocket`) and configured TripPocket branding and Material 3 theme.
-- **Firebase & Security Foundation:** Added Firebase dependencies, `google-services.json`, initialization bootstrap, and user-scoped `firestore.rules`.
+- **Project Initialization & Identity:** Created the Flutter Android project (`com.naafeel.trippocket`) and configured TripPocket branding and Material 3 navy/teal theme.
+- **Firebase & Security Foundation:** Integrated Firebase Core, Auth, and Cloud Firestore (`trippocket-k2635857`), initialization bootstrap, and user-scoped `firestore.rules`.
 - **Authentication & Architecture:** Implemented `AuthService`, `AuthProvider`, `AuthGate`, login/registration screens, and `MainShell` five-destination navigation.
-- **Core Functional Screens:** Implemented Dashboard, Itinerary Planner (with custom `ItineraryTimeline`), Saved Places (with search/category filters), Travel Expenses (in LKR with custom `SpendingBreakdown`), and Travel Checklist (with custom `TravelReadinessIndicator`).
-
-## Pending Verification & Release
-
-1. **Runtime & Offline Verification:** Verify live Firebase Authentication, Cloud Firestore CRUD, and offline persistent cache synchronization on the Android emulator.
-2. **Android Release Preparation:** Finalize app icons, signing configuration, and release build checks.
-3. **Documentation:** Finalize technical documentation and coursework evidence.
+- **Core Functional Screens:** Implemented Dashboard, Itinerary Planner (`ItineraryTimeline`), Saved Places, Travel Expenses (`SpendingBreakdown`), and Travel Checklist (`TravelReadinessIndicator`).
+- **Offline Persistence & Sync:** Enabled Firestore persistent cache, non-blocking write dispatch, `CollectionSnapshot` metadata preservation, and `SyncStatusIndicator`.
+- **Signed Release & Acceptance:** Built and verified the signed release APK (`TripPocket-v1.0.0-release.apk`) and completed physical Android device acceptance testing.

@@ -5,40 +5,26 @@ TripPocket is a Flutter Android mobile application developed for **CI6330 Mobile
 - **Student:** Mohamed Munavver Mohamed Naafeel (`K2635857`)
 - **Domain:** Travel and Tourism
 - **Target Platform:** Android (`com.naafeel.trippocket`)
+- **Version:** `1.0.0+1`
 
-## Problem Statement
+## Features
 
-Travelers often rely on scattered notes, spreadsheets, and disconnected apps to manage trip itineraries, saved places, travel budgets, and packing checklists. Without a unified, offline-capable mobile tool, trip details become difficult to access and update while on the move.
+TripPocket provides five core functional screens plus Firebase Email/Password authentication:
 
-## Proposed Solution
+1. **Dashboard:** Personalized greeting, live summaries for itinerary, saved places, travel expenses (LKR), and packing checklist, quick-action navigation, and aggregated sync status.
+2. **Itinerary Planner:** Day-by-day activity CRUD with a custom `ItineraryTimeline` widget, date/time pickers, and completion tracking.
+3. **Saved Places:** Destination bookmarking CRUD with local search, category filtering, and visited/want-to-visit tracking.
+4. **Travel Expenses:** LKR expense CRUD using integer minor units, category filters, and a custom `SpendingBreakdown` widget.
+5. **Travel Checklist:** Packing and pre-departure task CRUD with category grouping, All/Pending/Completed filters, and a custom `TravelReadinessIndicator` (`CustomPainter`).
 
-TripPocket consolidates essential travel planning tools into a single Android application with planned cloud persistence and offline support:
+## Technology Stack & Architecture
 
-- **Dashboard:** Overview of upcoming trips, quick summaries, and navigation to core modules.
-- **Itinerary Planner:** Day-by-day schedule management for activities, transport, and accommodations.
-- **Saved Places:** Curated list of destinations, landmarks, and points of interest with notes.
-- **Travel Expenses:** Trip budget tracking and expense categorization.
-- **Travel Checklist:** Packing and pre-departure task management.
+- **Framework:** Flutter `3.47.7` (Dart `3.13.5`)
+- **State Management:** `provider` (`ChangeNotifier` providers scoped to the authenticated `uid`)
+- **Backend & Auth:** Firebase Authentication (Email/Password) & Cloud Firestore (`users/{uid}/...` with user-scoped security rules)
+- **Offline Persistence:** Cloud Firestore persistent local cache (`Settings(persistenceEnabled: true)`) with non-blocking write dispatch and `SyncStatusIndicator` badges
 
-*(Authentication screens for sign-in and registration are planned separately and do not count toward the five core functional screens.)*
-
-## Planned Technology Stack
-
-- **Framework:** Flutter (Dart)
-- **State Management:** Provider *(planned)*
-- **Backend & Database:** Firebase Cloud Firestore *(planned)*
-- **Authentication:** Firebase Email/Password Authentication *(planned)*
-- **Offline Storage:** Firestore persistent local cache *(planned)*
-
-## Development Environment Requirements
-
-- Flutter SDK `3.47.7` (stable)
-- Dart SDK `3.13.5`
-- Android SDK (API 37) & Android Studio
-- Java JDK `25.0.2`
-- Git `2.47.1`
-
-## Basic Project Setup
+## Installation & Setup
 
 1. Clone the repository:
    ```bash
@@ -49,13 +35,14 @@ TripPocket consolidates essential travel planning tools into a single Android ap
    ```bash
    flutter pub get
    ```
-3. Run static analysis and tests:
+3. Run static analysis and automated tests:
    ```bash
    flutter analyze
    flutter test
    ```
+4. Install the signed release APK (`TripPocket-v1.0.0-release.apk`) on an Android device, or build from source with `android/key.properties` configured.
 
-## Current Development Status
+## Known Limitations
 
-- **Completed:** Flutter Android project initialization, Firebase integration (`trippocket-k2635857`), Material 3 theme, five-destination navigation shell, Firebase Email/Password authentication, and all five core functional screens (Dashboard, Itinerary Planner with custom timeline, Saved Places with search/filtering, Travel Expenses in LKR with custom spending breakdown, and Travel Checklist with custom readiness indicator), verified with 33 automated unit and widget tests using injectable fake repositories.
-- **Pending:** Live Android emulator runtime verification, offline persistent cache testing, and release preparation. See [docs/development-roadmap.md](docs/development-roadmap.md) for details.
+- Firestore uses server-side last-write-wins conflict resolution; simultaneous offline edits to the same document from multiple devices will overwrite earlier values.
+- Live Firebase operations require a valid `android/app/google-services.json` and network connectivity for initial authentication and server synchronization.
